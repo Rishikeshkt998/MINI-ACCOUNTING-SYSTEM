@@ -1,0 +1,26 @@
+{
+  "name": "mini-accounting-voucher-system",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=shared run build && concurrently \"npm --workspace=server run dev\" \"npm --workspace=web run dev\"",
+    "test": "npm --workspaces --if-present run test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "seed": "npm --workspace=server run seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.4.2",
+    "typescript-eslint": "^8.19.0"
+  }
+}

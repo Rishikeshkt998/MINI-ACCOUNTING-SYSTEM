@@ -1,0 +1,429 @@
+{
+  "info": {
+    "name": "Mini Accounting & Voucher System API",
+    "description": "Aurify assignment API. Set `baseUrl` (e.g. http://localhost:4000) and `token` (from Login) collection variables. Send `x-branch-id` header with the active branch id (from Login response memberships).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "token", "value": "" },
+    { "key": "branchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.accessToken) {",
+                  "  pm.collectionVariables.set('token', res.accessToken);",
+                  "  const m = res.user.memberships[0];",
+                  "  if (m) pm.collectionVariables.set('branchId', m.branchId._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@aurify.test\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"<refreshToken>\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Masters",
+      "item": [
+        {
+          "name": "List Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/accounts"
+          }
+        },
+        {
+          "name": "List Parties",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/parties"
+          }
+        },
+        {
+          "name": "Create Party",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/parties",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Customer\",\n  \"name\": \"Acme Trading\",\n  \"creditLimit\": 100000,\n  \"accountId\": \"<AR account _id>\",\n  \"currency\": \"AED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gold Bar 1g\",\n  \"price\": 550000,\n  \"vatRate\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "List Taxes",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/taxes"
+          }
+        },
+        {
+          "name": "List Roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/roles"
+          }
+        },
+        {
+          "name": "Update Role Permissions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/roles/<roleId>/permissions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\"voucher.view\", \"voucher.create\", \"voucher.post\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Branches",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/branches"
+          }
+        },
+        {
+          "name": "List Financial Years",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/periods"
+          }
+        },
+        {
+          "name": "Set Period Lock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/periods/<fyId>/lock",
+            "body": { "mode": "raw", "raw": "{\n  \"lockDate\": \"2026-06-30T23:59:59.999Z\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vouchers",
+      "item": [
+        {
+          "name": "Preview Next Number",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers/next-number?type=SI"
+          }
+        },
+        {
+          "name": "List Vouchers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers?page=1&type=&status=&search="
+          }
+        },
+        {
+          "name": "Create & Post Sales Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"SI\",\n  \"date\": \"2026-03-01T00:00:00.000Z\",\n  \"partyId\": \"<partyId>\",\n  \"narration\": \"Invoice #1\",\n  \"post\": true,\n  \"lines\": [\n    {\n      \"description\": \"Item A\",\n      \"qty\": 10,\n      \"rateMinor\": 12550,\n      \"discPct\": 5,\n      \"vatPct\": 5\n    },\n    {\n      \"description\": \"Item B\",\n      \"qty\": 3,\n      \"rateMinor\": 9999,\n      \"discPct\": 0,\n      \"vatPct\": 5\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Receipt (RV)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"RV\",\n  \"date\": \"2026-03-02T00:00:00.000Z\",\n  \"partyId\": \"<customerPartyId>\",\n  \"cashBankAccountId\": \"<cashOrBankAccountId>\",\n  \"amountMinor\": 100000,\n  \"post\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Journal (JV)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"JV\",\n  \"date\": \"2026-03-03T00:00:00.000Z\",\n  \"narration\": \"Adjustment\",\n  \"post\": true,\n  \"journalRows\": [\n    { \"accountId\": \"<expenseAccountId>\", \"debit\": 50000, \"credit\": 0 },\n    { \"accountId\": \"<bankAccountId>\", \"debit\": 0, \"credit\": 50000 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Voucher",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers/<voucherId>"
+          }
+        },
+        {
+          "name": "Edit Voucher",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers/<voucherId>",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"date\": \"2026-03-01T00:00:00.000Z\",\n  \"partyId\": \"<partyId>\",\n  \"narration\": \"Edited\",\n  \"lines\": [\n    { \"description\": \"Item A\", \"qty\": 10, \"rateMinor\": 12550, \"discPct\": 5, \"vatPct\": 5 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Voucher",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers/<voucherId>/cancel",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Entered in error\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Draft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/vouchers/<voucherId>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports & Audit",
+      "item": [
+        {
+          "name": "Trial Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/trial-balance"
+          }
+        },
+        {
+          "name": "Trial Balance CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/trial-balance?format=csv"
+          }
+        },
+        {
+          "name": "Statement",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/statement?accountId=<accountId>&from=2026-01-01T00:00:00.000Z&to=2026-12-31T23:59:59.999Z"
+          }
+        },
+        {
+          "name": "Day Book",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/day-book"
+          }
+        },
+        {
+          "name": "P&L",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/pnl"
+          }
+        },
+        {
+          "name": "Balance Sheet",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/balance-sheet"
+          }
+        },
+        {
+          "name": "All Branches TB (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/reports/all-branches"
+          }
+        },
+        {
+          "name": "Audit Log",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "x-branch-id", "value": "{{branchId}}" }
+            ],
+            "url": "{{baseUrl}}/api/audit"
+          }
+        }
+      ]
+    }
+  ]
+}

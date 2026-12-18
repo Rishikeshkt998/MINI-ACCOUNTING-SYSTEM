@@ -1,0 +1,399 @@
+
+
+
+HIRING · TECHNICAL ASSIGNMENT
+Technical Assignment
+
+
+MERN Full-Stack Developer · 
+Build, test, deploy and present a Mini Accounting & Voucher System in 48 hours, using AI tools the way our team does.
+
+Prepared by
+Aurify Technology
+Issued
+[Date]
+Role
+MERN Full-Stack Developer
+Deadline
+48 hours
+Version
+v1.0
+
+
+     Aurify Bullion Trading LLC · Dubai, UAE
+www.aurify.global     
+
+OVERVIEW
+At a glance
+
+
+Hi [Candidate Name],
+Thank you for applying to Aurify Technology. This assignment shows us how you build a real business application from start to finish — clean code, correct accounting logic, a good UI, a live deployment, and smart use of AI tools.
+DEADLINE
+48 hours
+From the time this is sent
+LEVELS
+L1 · L2 · L3
+Must · Expected · Bonus
+YOU DELIVER
+Live app + video
+GitHub, live URL, YouTube link
+Contents
+01
+The task
+PAGEREF sec-21
+02
+How you work with AI
+PAGEREF sec-31
+03
+Masters, users and roles
+PAGEREF sec-41
+04
+Voucher numbering and transactions
+PAGEREF sec-51
+05
+Voucher console and audit trail
+PAGEREF sec-61
+06
+Reports and user interface
+PAGEREF sec-71
+07
+Code and tests
+PAGEREF sec-81
+08
+Deployment and video
+PAGEREF sec-91
+09
+What to submit
+PAGEREF sec-101
+DETAILS
+ITEM
+VALUE
+
+
+Deadline
+48 hours from the time above
+Ground rules
+Use AI tools. Claude Code, Cursor, Copilot, ChatGPT or any other tool is welcome. We look at how well you use them.
+You must understand and explain every line you submit.
+The work is split into levels: L1 = must do, L2 = expected, L3 = bonus. If time runs out, submit what you have and list what is missing in the README.
+Late submissions are not accepted.
+
+SECTION 01
+The task
+
+
+Build a Mini Accounting & Voucher System: a web app where a company with several branches records sales, purchases, receipts, payments and journals. Every voucher posts double-entry ledger rows, and the app shows reports.
+STACK
+LAYER
+USE
+Database
+MongoDB (a replica set, so you can use transactions)
+Backend
+Node 18+, Express, Mongoose
+Frontend
+React 18+ with Vite; Redux Toolkit or TanStack Query; Tailwind or any UI library
+Auth
+JWT access + refresh token, bcrypt passwords
+How we read your work
+L1 shows you can join the team. L2 is what we expect from about 2 years of experience. L3 shows high potential. How far you get in 48 hours tells us more than a perfect L1.
+
+SECTION 02
+How you work with AI
+
+
+We want to see how you plan with AI, give it the right context and rules, check and test its output, and catch its mistakes.
+LEVEL
+WHAT YOU SUBMIT
+L1
+PLAN.md, written before any code: modules, data models, API list, order of work
+L1
+PROMPTS.md: your main prompts in order (or exported chats), each with one line on why you asked it
+L2
+A rules file for your AI tool (CLAUDE.md, .cursor/rules or AGENTS.md): stack, folder structure, money rules, branch rules, numbering rules, a "never do" list
+L2
+AI-REVIEW.md: at least 5 mistakes the AI made that you caught — what it wrote, why it was wrong, how you fixed it, and which test now protects it
+L2
+Tests for the risky parts (numbering, ledger balance, edit / cancel), written before the code
+L3
+Reusable prompts or custom commands you made (for example "add a new voucher type"), with one used twice
+
+SECTION 03
+Masters, users and roles
+
+
+SETUP AND MASTERS
+LEVEL
+REQUIREMENT
+L1
+Company with branches, and a branch switcher in the top bar
+L1
+Chart of accounts with groups Asset, Liability, Equity, Income, Expense. Seed accounts: Cash, Bank, Customers, Suppliers, Sales, Sales Returns, Purchases, Purchase Returns, VAT Input, VAT Output, Discount Allowed, Round Off, Capital
+L1
+Parties (customer / supplier) with a credit limit, items with price and VAT %, and a tax master (5% and 0%)
+L2
+Masters are company-wide; vouchers and ledgers are branch-wide. Company and branch always come from the server, never from the request body
+L2
+Financial year and a period lock date (no posting or editing before it)
+L3
+Multi-currency party (rate = local currency per 1 foreign unit)
+USERS AND ROLES
+LEVEL
+REQUIREMENT
+L1
+JWT login and bcrypt passwords. Roles: Admin, Accountant, Clerk, Viewer
+L2
+Permission = module + action (voucher.create, voucher.post, voucher.edit, voucher.cancel, voucher.delete, report.view), stored in the database; Admin edits them from a tick grid
+L2
+Permissions are checked on every API route. The menu and buttons follow the same permissions. A user can have a different role in each branch
+L3
+Maker–checker: nobody can approve their own voucher
+
+SECTION 04
+Voucher numbering and transactions
+
+
+VOUCHER NUMBERING
+LEVEL
+REQUIREMENT
+L1
+Voucher types: Sales Invoice SI, Purchase Invoice PI, Receipt RV, Payment PV, Journal JV, Credit Note CN, Debit Note DN
+L1
+The server gives the number, for example DXB-SI-2026-00001. One counter per company + branch + type + financial year
+L2
+The preview endpoint uses no number; the number is taken only on save
+L2
+20 saves at the same moment must give 20 different numbers with no gaps
+L2
+Cancelling a new form uses no number. Edit keeps the number. The client can never send or change a number
+L3
+Drafts have no number until they are posted
+In the README, draw the flow: open form → preview → save → number → voucher + ledger saved → what happens if the save fails.
+TRANSACTIONS AND THEIR ACCOUNTS
+Every posted voucher must balance: total debit = total credit, or nothing is saved.
+VOUCHER
+DEBIT
+CREDIT
+Sales Invoice
+Customer (total)
+Sales (net), VAT Output
+Purchase Invoice
+Purchases (net), VAT Input
+Supplier (total)
+Receipt
+Cash / Bank
+Customer
+Payment
+Supplier
+Cash / Bank
+Journal
+User-entered rows, which must balance
+—
+Credit Note / Debit Note (L2)
+Work these out yourself and explain them in the README
+—
+L3: one receipt allocated across several invoices (Unpaid / Partly paid / Paid).
+Maths
+Line amount = qty × rate
+Discount = line amount × discount % ÷ 100
+Net = line amount − discount
+VAT = net × VAT % ÷ 100
+Line total = net + VAT
+Round each line to 2 decimals (half-up), then add up the rounded lines. Post any difference to Round Off.
+Never add raw JavaScript floats — use integer cents or a decimal library.
+YOUR APP MUST GIVE EXACTLY THESE NUMBERS
+LINE
+QTY × RATE
+DISCOUNT
+NET
+VAT 5%
+TOTAL
+Item A
+10 × 125.50 = 1,255.00
+5% = 62.75
+1,192.25
+59.61
+1,251.86
+Item B
+3 × 99.99 = 299.97
+0
+299.97
+15.00
+314.97
+Invoice
+
+
+1,492.22
+74.61
+1,566.83
+Posting: Dr Customer 1,566.83 / Cr Sales 1,492.22 / Cr VAT Output 74.61. After a receipt of 1,000.00, the customer balance is 566.83 Dr.
+
+SECTION 05
+Voucher console and audit trail
+
+
+VOUCHER CONSOLE
+LEVEL
+REQUIREMENT
+L1
+One list of all vouchers (number, date, type, party, amount, status, user) with filters, search and server-side pagination
+L1
+View each voucher with its ledger rows. Status flow: Draft → Posted → Cancelled
+L2
+Edit a Posted voucher only with permission and only after the lock date. Old ledger rows are replaced in one DB transaction, the number stays, and the version goes up by 1
+L2
+Cancel reverses the ledger rows, keeps the number used, and needs a reason. Delete works on drafts only
+L2
+An invoice with a linked receipt cannot be cancelled until the receipt is unlinked
+L3
+Copy as a new draft, print / PDF, bulk post
+AUDIT TRAIL
+LEVEL
+REQUIREMENT
+L1
+Every create / edit / post / cancel / delete is logged: who, when, branch, action, voucher, IP
+L2
+The log keeps the record before and after the change; the UI shows old → new for each field
+L2
+Audit rows can never be edited or deleted. Every voucher has a History tab
+L3
+Audit report with filters and export; logins and failed logins are also logged
+
+SECTION 06
+Reports and user interface
+
+
+REPORTS
+LEVEL
+REPORT
+L1
+Account / party statement: opening balance, rows, running balance, closing balance
+L1
+Trial Balance: total debit = total credit
+L2
+Day Book, Profit & Loss, Balance Sheet
+L2
+All-branches view for Admin: each branch plus a combined total
+L3
+Party ageing (0–30, 31–60, 61–90, 90+ days) and a VAT report
+Totals are calculated on the server (MongoDB aggregation), not only from the visible page. Export to Excel or CSV.
+USER INTERFACE
+LEVEL
+REQUIREMENT
+L1
+Login, branch switcher, menu built from permissions, voucher form with an editable line grid and live totals
+L1
+Errors shown under each field. No double save
+L2
+Thousand separators while typing and on blur (1,234,567.89); raw values stored
+L2
+Next-number preview on new vouchers. Dr / Cr shown clearly; amounts right-aligned
+L2
+Lists: 300 ms search debounce, filters kept in the URL, loading / empty / error states
+L2
+Keyboard: Enter = next field, Insert = new line, Ctrl+S = save, Esc = close. Ask "Discard changes?" before closing
+L3
+Works at 1366 px and 768 px wide. After the session expires, the user logs in and returns to the same page
+
+SECTION 07
+Code and tests
+
+
+CODE STANDARDS
+Code flows routes → middleware → controllers → services → models, with business logic only in services.
+Zod or Joi validation on every input, one error format { error: { code, message, fields } }, and correct status codes.
+Use .lean() and .select() on reads; add indexes and explain them in the README.
+.env.example, small git commits, Postman collection or Swagger. Bonus: Docker Compose, a seed script, ESLint + Prettier.
+Required tests
+20 parallel saves give unique, continuous numbers.
+Debit = credit for every voucher; the trial balance always balances.
+The worked example gives the exact numbers.
+Editing a posted voucher does not double its ledger rows; cancel reverses them.
+Branch A cannot read Branch B's vouchers; masters are shared.
+Each role tested on 3 routes, including a different role per branch.
+An audit row with before and after is written; no API can change it.
+Statement: opening + rows = closing.
+
+SECTION 08
+Deployment and video
+
+
+DEPLOYMENT (L1, MUST DO)
+PART
+FREE PLATFORM (PICK ONE)
+Frontend (React)
+Vercel or Netlify
+Backend (Node / Express)
+Render, Railway or Koyeb
+Database
+MongoDB Atlas, free M0 cluster
+The live links must keep working for at least 14 days after you submit.
+The test login for each role (Admin, Accountant, Clerk, Viewer) must work on the live site.
+Put passwords and keys in the platform's environment settings. Never commit them to GitHub.
+If the free backend sleeps when idle, say so in the README (for example, "the first load may take 30 seconds").
+Add a Deployment section to the README with the steps you followed.
+VIDEO PRESENTATION (L1, MUST DO)
+Record a 15–20 minute screen presentation (your voice; camera optional) and upload it to YouTube as "Unlisted". Do not set it to Private — we cannot open a private video.
+#
+TOPIC
+WHAT TO SHOW
+1
+Demo
+Use the live deployed link: log in as different roles, create a sales invoice, receipt and journal; edit, cancel and delete a voucher; show the audit history and the reports
+2
+Architecture
+How the frontend, backend and database connect; the data flow when a voucher is saved
+3
+Code structure
+Folder structure of the backend and frontend, and where the main logic lives
+4
+Tools and dependencies
+Open both package.json files. For every library, explain why you chose it and what you would use instead
+5
+Key logic
+Voucher numbering under parallel saves, the debit = credit check, branch isolation, role checks, audit before / after
+6
+AI usage
+Which AI tools you used, 2–3 real prompts, and one mistake the AI made that you caught
+7
+Deployment
+Which platforms you used and why, how you set the environment variables, and problems you faced
+8
+Tests
+Run the tests on screen
+9
+Wrap-up
+One hard problem you solved, what is missing, and what you would do with 2 more days
+
+SECTION 09
+What to submit
+
+
+Send everything in one email to [email] within 48 hours.
+#
+ITEM
+NOTES
+1
+Live frontend URL
+Working for at least 14 days
+2
+Live backend / API URL
+Or a Swagger link
+3
+GitHub repository link
+Public, or with access shared with [GitHub username]
+4
+YouTube Unlisted video link
+15–20 minutes
+5
+Test logins for each role
+Also in the README
+6
+Files in the repository
+README.md (how to run in 5 commands or fewer, numbering flow diagram, your Credit Note / Debit Note posting, design decisions, what is missing), PLAN.md, PROMPTS.md, your AI rules file, AI-REVIEW.md, Postman collection
+Please note
+A submission without a working live URL or a video link is not reviewed.
+Next step
+Shortlisted candidates join a 90-minute live call, using their own AI tool with the screen shared. You will explain your code, enter our test vouchers, build one small new feature, and fix a short file that has bugs in it.
+Good luck — we look forward to seeing your work
+

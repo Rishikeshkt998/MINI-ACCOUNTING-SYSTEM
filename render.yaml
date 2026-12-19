@@ -3,12 +3,10 @@ services:
     name: mini-accounting-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build --workspace=shared && npm run build --workspace=server
-    startCommand: npm --workspace=server run start
+    buildCommand: npm install --include=dev && npm run build --workspace=shared && npm run build --workspace=server
+    startCommand: NODE_ENV=production npm --workspace=server run start
     healthCheckPath: /health
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
